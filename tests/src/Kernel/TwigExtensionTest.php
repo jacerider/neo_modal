@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Drupal\Tests\neo_modal\Kernel;
 
 use Drupal\KernelTests\KernelTestBase;
+use Drupal\neo_modal\Modal;
 use Drupal\neo_modal\TwigExtension;
 use PHPUnit\Framework\Attributes\Group;
+use Twig\Markup as TwigMarkup;
 
 /**
  * Tests the twig neo_modal function and filter.
@@ -83,6 +85,70 @@ class TwigExtensionTest extends KernelTestBase {
       print_r($build, TRUE),
       'The filter still renders the content it was piped.'
     );
+  }
+
+  /**
+   * The function takes a Twig capture block as its trigger.
+   *
+   * {% set card %}...{% endset %} hands PHP a \Twig\Markup. The trigger builder
+   * only knew strings and Drupal markup, so it indexed the object as a render
+   * array and threw "Cannot use object of type Twig\Markup as array".
+   */
+  public function testRenderModalAcceptsTwigMarkupTrigger(): void {
+    $trigger = new TwigMarkup('<div class="card">Tom &amp; Jerry</div>', 'UTF-8');
+    $build = TwigExtension::renderModal($trigger, ['video' => 'https://youtu.be/abc123']);
+    $html = $this->renderHtml($build);
+
+    $this->assertStringContainsString('<div class="card">', $html, 'The captured markup is not escaped.');
+    $this->assertStringContainsString('Tom &amp; Jerry', $html, 'Already-escaped text is not escaped again.');
+    $this->assertStringContainsString('<a', $html, 'The markup is wrapped in a link trigger.');
+  }
+
+  /**
+   * A captured trigger keeps an inline SVG icon in the function and filter.
+   *
+   * Drupal's admin XSS filter, which a plain '#markup' string goes through,
+   * strips <svg>. Captured markup was escaped by Twig already, so it is passed
+   * on as safe markup instead.
+   */
+  public function testTwigMarkupTriggerKeepsSvg(): void {
+    $svg = '<svg viewBox="0 0 16 16"><path d="M0 0h16v16H0z"/></svg>';
+    $trigger = new TwigMarkup('<span>' . $svg . 'Play</span>', 'UTF-8');
+
+    $function = $this->renderHtml(TwigExtension::renderModal($trigger, ['video' => 'https://youtu.be/abc123']));
+    $this->assertStringContainsString('<svg', $function, 'neo_modal() keeps the icon.');
+
+    $filter = $this->renderHtml(TwigExtension::filterModal('Body', $trigger));
+    $this->assertStringContainsString('<svg', $filter, 'The neo_modal filter keeps the icon.');
+  }
+
+  /**
+   * Modal content may also be a \Twig\Markup.
+   */
+  public function testBuildContentAcceptsTwigMarkup(): void {
+    $modal = new Modal(NULL, ['scope' => TRUE]);
+    $build = $modal->buildContent(new TwigMarkup('<p class="body">Tom &amp; Jerry</p>', 'UTF-8'), 'div');
+    $html = $this->renderHtml($build);
+
+    $this->assertStringContainsString('<p class="body">Tom &amp; Jerry</p>', $html);
+  }
+
+  /**
+   * Strings and render arrays still work as triggers.
+   */
+  public function testRenderModalStillAcceptsStringsAndArrays(): void {
+    $string = $this->renderHtml(TwigExtension::renderModal('Open', ['video' => 'https://youtu.be/abc123']));
+    $this->assertStringContainsString('Open', $string);
+
+    $array = $this->renderHtml(TwigExtension::renderModal(['#markup' => 'Open array'], ['video' => 'https://youtu.be/abc123']));
+    $this->assertStringContainsString('Open array', $array);
+  }
+
+  /**
+   * Renders a build to a string.
+   */
+  private function renderHtml(array $build): string {
+    return (string) $this->container->get('renderer')->renderInIsolation($build);
   }
 
 }

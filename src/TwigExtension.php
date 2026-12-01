@@ -124,11 +124,8 @@ class TwigExtension extends AbstractExtension {
         '#template' => (string) $build,
       ];
     }
-    if ($trigger instanceof Markup) {
-      $trigger = [
-        '#markup' => (string) $trigger,
-      ];
-    }
+    // A Twig\Markup trigger is left for Modal, which keeps it as safe markup.
+    // Casting it into '#markup' here XSS-filtered it, stripping an <svg> icon.
     $modal = new Modal($build, $options + [
       'scope' => TRUE,
     ], $preset);

@@ -72,11 +72,20 @@ trip to the browser** (see [Which options work where](#which-options-work-where)
 Argument 4 is merged onto the **trigger**; argument 5 is merged on top of it
 (rarely needed — prefer 4). `scope: true` is applied by default here.
 
-There is also a `neo_modal()` twig **function**, but it hard-codes its content
-to the string `'Modal Content'`
-([TwigExtension.php:63](web/modules/contrib/neo_modal/src/TwigExtension.php#L63))
-— it is only useful when the content comes from options (`image`, `video`,
+There is also a `neo_modal()` twig **function**. It has no inline content, so
+it is only useful when the content comes from options (`image`, `video`,
 `iframe`). For real content use the filter.
+
+```twig
+{# neo_modal(trigger, options, preset, modal_attributes, trigger_attributes) #}
+{% set card %}<img src="{{ thumb }}" alt=""> {{ icon('play') }}{% endset %}
+{{ neo_modal(card, {video: video.src, title: title}, 'media') }}
+```
+
+Either form takes the trigger as a string, a render array, or a Twig capture
+block like `card` above. Captured markup is used as is: Twig has already
+escaped it, so it is not escaped again or run through the XSS filter (which
+would strip an inline `<svg>` icon).
 
 ### Render element — `neo_modal`
 

@@ -12,6 +12,7 @@ use Drupal\Core\Template\Attribute;
 use Drupal\neo\Helpers\Str;
 use Drupal\neo_icon\IconRepositoryTrait;
 use Drupal\neo_settings\SettingsTrait;
+use Twig\Markup as TwigMarkup;
 
 /**
  * A modal.
@@ -2473,14 +2474,38 @@ class Modal {
   }
 
   /**
+   * Turns Twig's markup object into Drupal's.
+   *
+   * A Twig capture block ({% set x %}...{% endset %}) hands PHP a
+   * \Twig\Markup, which is neither a string nor a Drupal MarkupInterface, so
+   * the builders below would index it as a render array. Twig has already
+   * escaped what it captured, so it is safe markup; wrapping it keeps it from
+   * being escaped or XSS-filtered a second time. Only \Twig\Markup is treated
+   * this way: an arbitrary \Stringable carries no such guarantee.
+   *
+   * @param mixed $build
+   *   A string, markup object or render array.
+   *
+   * @return mixed
+   *   The build, with a \Twig\Markup replaced by a Drupal Markup.
+   */
+  protected function normalizeMarkup(mixed $build): mixed {
+    if ($build instanceof TwigMarkup) {
+      return Markup::create((string) $build);
+    }
+    return $build;
+  }
+
+  /**
    * Prepare the build.
    *
-   * @param string|array $build
-   *   The renderable array.
+   * @param string|array|\Drupal\Component\Render\MarkupInterface|\Twig\Markup $build
+   *   The trigger: a string, markup object or render array.
    * @param array $triggerAttributes
    *   The trigger attributes.
    */
   protected function buildTrigger($build, array $triggerAttributes = []) {
+    $build = $this->normalizeMarkup($build);
     if (is_string($build) || $build instanceof MarkupInterface) {
       $build = [
         '#markup' => $build,
@@ -2558,7 +2583,7 @@ class Modal {
   /**
    * Build the content.
    *
-   * @param string|array $build
+   * @param string|array|\Drupal\Component\Render\MarkupInterface|\Twig\Markup $build
    *   The modal content.
    * @param string $tag
    *   The tag. If empty, will be 'template'.
@@ -2567,7 +2592,7 @@ class Modal {
    *   The renderable array.
    */
   public function buildContent(mixed $build = NULL, $tag = 'template'):array {
-    $build = $build ?? $this->content;
+    $build = $this->normalizeMarkup($build ?? $this->content);
     if (is_string($build) || $build instanceof MarkupInterface) {
       $build = [
         '#type' => 'markup',

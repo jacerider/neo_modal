@@ -1,5 +1,20 @@
 # Changelog
 
+## A Twig capture block works as a modal trigger
+
+**`neo_modal()` no longer throws when its trigger is a `{% set %}` block.**
+Twig hands PHP a `Twig\Markup` for `{% set card %}...{% endset %}`, which the
+trigger and content builders did not recognise, so they indexed it as a render
+array: "Cannot use object of type Twig\Markup as array". `Modal` now treats it
+as safe markup, for the trigger and the content alike, so every caller gets
+it.
+
+**The `|neo_modal` filter keeps an inline `<svg>` in a captured trigger.** The
+filter turned a captured trigger into a plain `#markup` string, which Drupal's
+admin XSS filter cleans, and that filter removes `<svg>`. It now hands the
+trigger to `Modal` like the function does. The markup was escaped by Twig
+already.
+
 ## A slide menu block can limit how many levels expand
 
 **The slide menu block gains an "Expanded levels" setting (`expand_levels`).**
