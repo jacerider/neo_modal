@@ -187,6 +187,68 @@ class TwigExtensionTest extends KernelTestBase {
   }
 
   /**
+   * A plain string piped to the filter is text, not HTML.
+   *
+   * Twig does not escape a filter's input, and the filter marked any string
+   * safe, so a string an editor typed (rhls full_location pipes a `string`
+   * prop) reached the page as raw HTML.
+   */
+  public function testFilterEscapesPlainString(): void {
+    $html = $this->renderHtml([
+      '#type' => 'inline_template',
+      '#template' => '{{ text|neo_modal("Open") }}',
+      '#context' => ['text' => 'Hi <img src=x onerror=alert(1)>'],
+    ]);
+    $this->assertStringNotContainsString('<img src=x', $html, 'The string is not markup.');
+    $this->assertStringContainsString('Hi &lt;img src=x onerror=alert(1)&gt;', $html, 'It is printed as text.');
+  }
+
+  /**
+   * Input Twig knows is markup still renders as markup.
+   *
+   * Covers `|raw` (and so `include()` and other safe functions), a capture
+   * and a render array: the ways templates across sites pipe real HTML in.
+   */
+  public function testFilterKeepsKnownMarkup(): void {
+    $html = $this->renderHtml([
+      '#type' => 'inline_template',
+      '#template' => '{{ raw|raw|neo_modal("A") }}{% set cap %}<em>CAPTURED</em>{% endset %}{{ cap|neo_modal("B") }}{{ arr|neo_modal("C") }}',
+      '#context' => [
+        'raw' => '<strong>RAW</strong>',
+        'arr' => ['#markup' => '<b>ARRAY</b>'],
+      ],
+    ]);
+    $this->assertStringContainsString('<strong>RAW</strong>', $html);
+    $this->assertStringContainsString('<em>CAPTURED</em>', $html);
+    $this->assertStringContainsString('<b>ARRAY</b>', $html);
+  }
+
+  /**
+   * Options-only content is the function's job; the filter skips empty content.
+   *
+   * The filter escapes its input before it sees it (`pre_escape`), so an
+   * empty render array reaches it as an empty string, and empty content
+   * renders nothing: an empty description must not leave a button that opens
+   * an empty modal. A modal whose body comes from its options (iframe, video)
+   * is what `neo_modal()` is for; jost's course_header used to pipe
+   * `{'#markup': ''}` to the filter to get one.
+   */
+  public function testOptionsOnlyModalUsesTheFunction(): void {
+    $filter = $this->renderHtml([
+      '#type' => 'inline_template',
+      '#template' => "{{ {'#markup': ''}|neo_modal('Open it', {iframe: '/somewhere'}) }}",
+    ]);
+    $this->assertStringNotContainsString('Open it', $filter, 'Empty content renders nothing.');
+
+    $function = $this->renderHtml([
+      '#type' => 'inline_template',
+      '#template' => "{{ neo_modal('Open it', {iframe: '/somewhere'}, 'media', {class: ['btn']}) }}",
+    ]);
+    $this->assertStringContainsString('Open it', $function);
+    $this->assertStringContainsString('use-neo-modal', $function);
+  }
+
+  /**
    * Renders a build to a string.
    */
   private function renderHtml(array $build): string {

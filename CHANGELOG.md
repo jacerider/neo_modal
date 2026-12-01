@@ -1,5 +1,22 @@
 # Changelog
 
+## Security: the filter escapes plain strings
+
+**`{{ text|neo_modal(...) }}` printed a plain string as raw HTML.** Twig does not escape a
+filter's input, and the filter marked every string safe, so a string an editor typed (a
+component `string` prop piped into the filter) reached the page as markup: `<img src=x
+onerror=…>` ran. The filter now declares Twig's `pre_escape: html`: Twig escapes its content
+first, unless the template already marked it safe. So `|raw`, `include()` and other safe
+functions, `{% set %}` captures and render arrays (forms, views, `neo_image_style()`) render as
+before, and a plain variable is printed as text.
+
+**Upgrading:** a render array reaches the filter already rendered, and empty content renders
+nothing, as it always has (an empty description must not leave a button that opens an empty
+modal). A template that piped an empty array (`{{ {'#markup': ''}|neo_modal(trigger, {iframe:
+…}) }}`) to get a modal whose body comes from its options now renders nothing: use the function,
+`{{ neo_modal(trigger, {iframe: …}, preset, attributes) }}`, which takes the same arguments
+after the content.
+
 ## Security: the filter no longer runs captured content as Twig
 
 **`{{ body|neo_modal(...) }}` compiled a captured `body` as a Twig template.**

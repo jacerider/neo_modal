@@ -37,7 +37,12 @@ class TwigExtension extends AbstractExtension {
    */
   public function getFilters() {
     return [
-      new TwigFilter('neo_modal', [$this, 'filterModal']),
+      // pre_escape: Twig escapes the content before the filter sees it, unless
+      // the template already marked it safe (|raw, include(), a {% set %}
+      // capture, a render array, which Drupal's escape renders). So the plain
+      // strings filterModal() trusts are escaped text or known markup, never
+      // a raw variable an editor typed into.
+      new TwigFilter('neo_modal', [$this, 'filterModal'], ['pre_escape' => 'html']),
     ];
   }
 
@@ -114,6 +119,8 @@ class TwigExtension extends AbstractExtension {
     if (empty($build)) {
       return $build;
     }
+    // Safe to mark: from a template the content was escaped first unless it
+    // was known markup (see getFilters()). PHP callers pass trusted markup.
     if (is_string($build)) {
       $build = RenderMarkup::create($build);
     }

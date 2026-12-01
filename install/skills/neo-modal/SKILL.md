@@ -72,6 +72,12 @@ trip to the browser** (see [Which options work where](#which-options-work-where)
 Argument 4 is merged onto the **trigger**; argument 5 is merged on top of it
 (rarely needed — prefer 4). `scope: true` is applied by default here.
 
+The filter's content is **escaped unless the template marked it safe** (`pre_escape`): a
+render array, a `{% set %}` capture, `|raw` or `include()` output renders as markup, and a plain
+variable (a `string` prop an editor typed into) as text. Empty content renders nothing, so a
+modal whose body comes from its options (`iframe`, `video`, `image`) is the function's job, below;
+never pipe `{'#markup': ''}` to the filter for it.
+
 There is also a `neo_modal()` twig **function**. It has no inline content, so
 it is only useful when the content comes from options (`image`, `video`,
 `iframe`). For real content use the filter.
