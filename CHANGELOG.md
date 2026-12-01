@@ -1,5 +1,19 @@
 # Changelog
 
+## Security: the filter no longer runs captured content as Twig
+
+**`{{ body|neo_modal(...) }}` compiled a captured `body` as a Twig template.**
+When the modal content was a `{% set %}` capture (a `Twig\Markup`), the
+filter made it an `inline_template`, so whatever text the capture held was
+compiled and executed. A form captured that way re-renders a visitor's
+submitted values, so a visitor could type `{{ 7 * 191 }}` into a field and get
+`1337` back, or type a stray `{%` and make the page fail with a Twig syntax
+error. Each distinct capture was also compiled into Twig's PHP cache on disk.
+
+Captured content is now passed to `Modal` as safe markup, printed as is and
+never compiled. Its HTML is unchanged, `<svg>` and form fields included.
+Sites that pipe a `{% set %}` capture into the filter should update.
+
 ## A Twig capture block works as a modal trigger
 
 **`neo_modal()` no longer throws when its trigger is a `{% set %}` block.**

@@ -145,6 +145,48 @@ class TwigExtensionTest extends KernelTestBase {
   }
 
   /**
+   * Captured content is never compiled as a Twig template.
+   *
+   * The filter used to turn a \Twig\Markup body into an inline_template, so
+   * whatever text the capture held was compiled and run. A form captured with
+   * {% set %} re-renders a visitor's submitted values, so a visitor could
+   * type Twig and have it executed, or type a stray "{%" and take the page
+   * down with a Twig syntax error. This goes through Drupal's real Twig
+   * rendering, as a theme template would.
+   */
+  public function testFilterDoesNotCompileCapturedContent(): void {
+    $template = '{% set body %}<input value="{{ text }}">{% endset %}{{ body|neo_modal("Open") }}';
+
+    $html = $this->renderHtml([
+      '#type' => 'inline_template',
+      '#template' => $template,
+      '#context' => ['text' => '{{ 7 * 191 }}'],
+    ]);
+    $this->assertStringNotContainsString('1337', $html, 'Captured text is not executed as Twig.');
+    $this->assertStringContainsString('value="{{ 7 * 191 }}"', $html, 'Captured text is printed as text.');
+
+    $html = $this->renderHtml([
+      '#type' => 'inline_template',
+      '#template' => $template,
+      '#context' => ['text' => 'oops {% here'],
+    ]);
+    $this->assertStringContainsString('value="oops {% here"', $html, 'A stray tag does not break rendering.');
+  }
+
+  /**
+   * Captured content keeps its markup, an <svg> and form fields included.
+   */
+  public function testFilterKeepsCapturedMarkup(): void {
+    $html = $this->renderHtml([
+      '#type' => 'inline_template',
+      '#template' => '{% set body %}<svg viewBox="0 0 1 1"></svg><input name="q">{% endset %}{{ body|neo_modal("Open") }}',
+    ]);
+
+    $this->assertStringContainsString('<svg viewBox="0 0 1 1"></svg>', $html);
+    $this->assertStringContainsString('<input name="q">', $html);
+  }
+
+  /**
    * Renders a build to a string.
    */
   private function renderHtml(array $build): string {

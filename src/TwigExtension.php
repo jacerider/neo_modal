@@ -5,7 +5,6 @@ namespace Drupal\neo_modal;
 use Drupal\Core\Render\Markup as RenderMarkup;
 use Drupal\Core\Template\Attribute;
 use Twig\Extension\AbstractExtension;
-use Twig\Markup;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
 
@@ -118,14 +117,10 @@ class TwigExtension extends AbstractExtension {
     if (is_string($build)) {
       $build = RenderMarkup::create($build);
     }
-    if ($build instanceof Markup) {
-      $build = [
-        '#type' => 'inline_template',
-        '#template' => (string) $build,
-      ];
-    }
-    // A Twig\Markup trigger is left for Modal, which keeps it as safe markup.
-    // Casting it into '#markup' here XSS-filtered it, stripping an <svg> icon.
+    // A Twig\Markup body or trigger is left for Modal, which keeps it as safe
+    // markup. Never make captured text an inline_template: it was compiled and
+    // run, so Twig a visitor typed into a captured form field executed.
+    // Casting a trigger into '#markup' XSS-filtered it, stripping an <svg>.
     $modal = new Modal($build, $options + [
       'scope' => TRUE,
     ], $preset);
