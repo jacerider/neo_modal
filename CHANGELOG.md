@@ -3,7 +3,7 @@
 ## Uses neo_color 2.0's `neutral` palette
 
 Modal and shelf chrome use `neutral-*` utilities and `--color-neutral-*` in place of `base-*`.
-Needs neo_color 2.0.
+Requires `jacerider/neo_color: ^2`.
 
 ## Security: the filter escapes plain strings
 
