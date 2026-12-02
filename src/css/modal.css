@@ -53,7 +53,7 @@ body.has-neo-modal--loader {
   right: var(--modal-displace-right, 0px);
   bottom: var(--modal-displace-bottom, 0px);
   left: var(--modal-displace-left, 0px);
-  background: var(--modal-backdrop-bg, rgb(var(--color-base-950) / 0.9));
+  background: var(--modal-backdrop-bg, rgb(var(--color-neutral-950) / 0.9));
   transition-duration: var(--animate-duration);
   transition-property: background-color;
 }
@@ -67,13 +67,13 @@ body.has-neo-modal--loader {
 
   > div {
     @apply rounded-xl p-4;
-    background: var(--modal-loader-bg, rgb(var(--color-base-950) / 0.9));
+    background: var(--modal-loader-bg, rgb(var(--color-neutral-950) / 0.9));
   }
 }
 
 .neo-modal--spinner {
   @apply relative box-border block h-10 w-10;
-  color: var(--modal-loader-color, rgb(var(--color-base-950-content)));
+  color: var(--modal-loader-color, rgb(var(--color-neutral-950-content)));
   div {
     @apply absolute box-border rounded-full border-2 border-current opacity-100;
     animation: neoModalSpin 1s cubic-bezier(0, 0.2, 0.8, 1) infinite;
@@ -99,11 +99,11 @@ body.has-neo-modal--loader {
 
   a {
     @apply pointer-events-auto relative z-10 flex h-12 w-14 items-center justify-center opacity-80 shadow-lg transition-opacity;
-    background: var(--modal-nav-bg, rgb(var(--color-base-950) / 0.95));
+    background: var(--modal-nav-bg, rgb(var(--color-neutral-950) / 0.95));
 
     span {
       @apply block border-2 border-t-0 -indent-96;
-      border-color: var(--modal-nav-color, rgb(var(--color-base-950-content)));
+      border-color: var(--modal-nav-color, rgb(var(--color-neutral-950-content)));
       border-bottom-color: transparent;
       border-left-color: transparent;
     }
@@ -172,8 +172,8 @@ body.has-neo-modal--loader {
 /* Applies to a header no matter where it is. */
 .neo-modal--header {
   @apply relative flex items-center justify-center shadow-lg;
-  background: var(--modal-header-bg, rgb(var(--color-base-950)));
-  color: var(--modal-header-color, rgb(var(--color-base-950-content)));
+  background: var(--modal-header-bg, rgb(var(--color-neutral-950)));
+  color: var(--modal-header-color, rgb(var(--color-neutral-950-content)));
 
   /* When in global scope. */
   .neo-modal--header-global & {
@@ -233,7 +233,7 @@ body.has-neo-modal--loader {
 
 .neo-modal--header-out {
   @apply absolute top-0 z-10;
-  background: var(--modal-header-bg, rgb(var(--color-base-950)));
+  background: var(--modal-header-bg, rgb(var(--color-neutral-950)));
   /* Sits against the panel's edge, so it takes the panel's shadow and can be
      rounded into a tab of it (`headerOutRadius`). Both default to nothing. */
   border-radius: var(--modal-header-out-radius, 0);
@@ -389,12 +389,12 @@ body.has-neo-modal--loader {
 
   .neo-modal--header-global & {
     @apply px-2 text-2xl first:pl-0 last:pr-0;
-    color: var(--modal-header-color, rgb(var(--color-base-950-content)));
+    color: var(--modal-header-color, rgb(var(--color-neutral-950-content)));
   }
 
   .neo-modal--header-content & {
     @apply text-3xl;
-    color: var(--modal-header-color, rgb(var(--color-base-950-content)));
+    color: var(--modal-header-color, rgb(var(--color-neutral-950-content)));
   }
 
   .neo-modal--header-content .neo-modal--header-start-out &,
@@ -414,11 +414,11 @@ body.has-neo-modal--loader {
 
 .neo-modal--footer-inner {
   @apply pointer-events-auto flex gap-6 rounded-full px-6 py-2 text-xl shadow-lg;
-  background: var(--modal-footer-bg, rgb(var(--color-base-950) / 0.95));
+  background: var(--modal-footer-bg, rgb(var(--color-neutral-950) / 0.95));
 
   a {
     @apply block cursor-pointer opacity-80 transition-opacity hover:opacity-100;
-    color: var(--modal-footer-color, rgb(var(--color-base-950-content)));
+    color: var(--modal-footer-color, rgb(var(--color-neutral-950-content)));
   }
 }
 
@@ -513,7 +513,7 @@ body.has-neo-modal--loader {
 
 .neo-modal--content-footer {
   @apply border-t;
-  background: var(--modal-content-footer-bg, rgb(var(--color-base-200)));
+  background: var(--modal-content-footer-bg, rgb(var(--color-neutral-200)));
 }
 
 .neo-modal--actions {
@@ -600,8 +600,8 @@ body.has-neo-modal--loader {
 
 .neo-modal--content-wrapper {
   @apply relative flex h-full flex-col;
-  background: var(--modal-content-bg, rgb(var(--color-base-0)));
-  color: var(--modal-content-color, rgb(var(--color-base-0-content)));
+  background: var(--modal-content-bg, rgb(var(--color-neutral-0)));
+  color: var(--modal-content-color, rgb(var(--color-neutral-0-content)));
 
   .neo-modal--content-scroll & {
     @apply basis-full overflow-hidden scrollbar-none;
@@ -616,8 +616,8 @@ body.has-neo-modal--loader {
     height: var(--modal-content-padding);
     background: linear-gradient(
       to bottom,
-      var(--modal-content-bg, rgb(var(--color-base-0))),
-      rgb(var(--color-base-0) / 0)
+      var(--modal-content-bg, rgb(var(--color-neutral-0))),
+      rgb(var(--color-neutral-0) / 0)
     );
     content: '';
     pointer-events: none;
@@ -632,8 +632,8 @@ body.has-neo-modal--loader {
     height: var(--modal-content-padding);
     background: linear-gradient(
       to bottom,
-      rgb(var(--color-base-0) / 0),
-      var(--modal-content-bg, rgb(var(--color-base-0)))
+      rgb(var(--color-neutral-0) / 0),
+      var(--modal-content-bg, rgb(var(--color-neutral-0)))
     );
     content: '';
     pointer-events: none;
@@ -789,13 +789,13 @@ body.has-neo-modal--loader {
 
 .neo-modal--trigger-overlay {
   @apply absolute left-0 top-0 flex h-full w-full items-center justify-center;
-  color: var(--modal-trigger-overlay-color, rgb(var(--color-base-950-content)));
+  color: var(--modal-trigger-overlay-color, rgb(var(--color-neutral-950-content)));
 
   &::before {
     @apply absolute left-0 top-0 h-full w-full opacity-0 transition-opacity duration-300;
     background-color: var(
       --modal-trigger-overlay-bg,
-      rgb(var(--color-base-950) / 0.7)
+      rgb(var(--color-neutral-950) / 0.7)
     );
     content: '';
   }
@@ -805,7 +805,7 @@ body.has-neo-modal--loader {
   @apply relative z-10 flex scale-75 flex-col items-center rounded p-2 text-center shadow transition-all duration-300;
   background-color: var(
     --modal-trigger-overlay-bg,
-    rgb(var(--color-base-950) / 0.8)
+    rgb(var(--color-neutral-950) / 0.8)
   );
 }
 
@@ -822,23 +822,23 @@ body.has-neo-modal--loader {
 }
 
 .tippy-box[data-theme~='modal'] {
-  background-color: var(--modal-tooltip-bg, rgb(var(--color-base-950)));
+  background-color: var(--modal-tooltip-bg, rgb(var(--color-neutral-950)));
 
   &[data-placement^='top'] > .tippy-arrow::before {
-    border-top-color: var(--modal-tooltip-bg, rgb(var(--color-base-950)));
+    border-top-color: var(--modal-tooltip-bg, rgb(var(--color-neutral-950)));
   }
   &[data-placement^='bottom'] > .tippy-arrow::before {
-    border-bottom-color: var(--modal-tooltip-bg, rgb(var(--color-base-950)));
+    border-bottom-color: var(--modal-tooltip-bg, rgb(var(--color-neutral-950)));
   }
   &[data-placement^='left'] > .tippy-arrow::before {
-    border-left-color: var(--modal-tooltip-bg, rgb(var(--color-base-950)));
+    border-left-color: var(--modal-tooltip-bg, rgb(var(--color-neutral-950)));
   }
   &[data-placement^='right'] > .tippy-arrow::before {
-    border-right-color: var(--modal-tooltip-bg, rgb(var(--color-base-950)));
+    border-right-color: var(--modal-tooltip-bg, rgb(var(--color-neutral-950)));
   }
   .tippy-content {
     @apply text-xs;
-    color: var(--modal-tooltip-color, rgb(var(--color-base-950-content)));
+    color: var(--modal-tooltip-color, rgb(var(--color-neutral-950-content)));
   }
 }
 

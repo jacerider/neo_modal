@@ -113,7 +113,7 @@ screen is below the medium breakpoint), the third is the preset, and the fourth
 is the attributes applied to the trigger.
 
 ```twig
-{{ form|neo_modal('Filter By'|t, {title: 'Filter Products', breakpoint: 'md'}, 'shelf_left', {class: ['btn btn-outline bg-base-0 w-full text-center']}) }}
+{{ form|neo_modal('Filter By'|t, {title: 'Filter Products', breakpoint: 'md'}, 'shelf_left', {class: ['btn btn-outline bg-neutral-0 w-full text-center']}) }}
 ```
 
 A gallery of images sharing one group:

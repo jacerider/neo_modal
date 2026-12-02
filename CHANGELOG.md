@@ -1,5 +1,10 @@
 # Changelog
 
+## Uses neo_color 2.0's `neutral` palette
+
+Modal and shelf chrome use `neutral-*` utilities and `--color-neutral-*` in place of `base-*`.
+Needs neo_color 2.0.
+
 ## Security: the filter escapes plain strings
 
 **`{{ text|neo_modal(...) }}` printed a plain string as raw HTML.** Twig does not escape a
