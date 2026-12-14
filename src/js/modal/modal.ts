@@ -586,7 +586,13 @@ class NeoModal {
     this.size();
   }
 
-  protected bindClose() {
+  /**
+   * Binds the close controls in the modal that are not bound yet.
+   *
+   * Public because the content can change while the modal is open: the
+   * `neoModal` behavior calls this for markup an ajax response puts in it.
+   */
+  public bindClose() {
     if (this.modal) {
       this.modal.querySelectorAll('[data-neo-modal-close-submit]:not(.neo-modal--processed)').forEach((el) => {
         el.classList.add('neo-modal--processed');
@@ -643,6 +649,17 @@ class NeoModal {
 
   protected setAttributes():void {
     if (this.modal) {
+      // Name the dialog for screen readers. Parsed rather than used as is,
+      // since a title may hold markup, and an attribute is plain text.
+      const name = this.options.title
+        ? new DOMParser().parseFromString(this.options.title, 'text/html').body.textContent?.trim()
+        : '';
+      if (name) {
+        this.modal.setAttribute('aria-label', name);
+      }
+      else {
+        this.modal.removeAttribute('aria-label');
+      }
       if (this.options.contentScroll) {
         this.modal.classList.add('neo-modal--content-scroll');
       }

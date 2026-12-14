@@ -283,6 +283,12 @@ declare global {
   Drupal.behaviors.neoModal = {
     attach: (context:HTMLElement) => {
       attachTriggers(context);
+      // Markup an ajax response put inside an open modal: its close controls
+      // are new, and the modal only bound the ones it was built with.
+      if (context instanceof Element) {
+        const open = context.closest('.neo-modal') as (HTMLElement & {neoModal?:NeoModal})|null;
+        open?.neoModal?.bindClose();
+      }
     }
   };
 

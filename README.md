@@ -558,7 +558,7 @@ to PHP and JS: `contentColor`, `contentColorBg`, `contentFooterColor`,
 
 | Option | Default | Available | Notes |
 |---|---|---|---|
-| `backdropColorBg` | `''` | `setBackdropColor()`, JS | The array key is ignored — the setter is named differently |
+| `backdropColorBg` | `''` | `setBackdropColor()`, array key, JS | |
 | `colorScheme` | `scheme--reset` | PHP, JS | `setColorScheme($scheme, $inherit = TRUE)`; `primary_dark` → `scheme-primary-dark` |
 | `colorSchemeInherit` | `false` | `setColorScheme()` 2nd arg, JS | When false the content gets `scheme--reset` |
 
@@ -626,7 +626,7 @@ NOTES AND KNOWN QUIRKS
 * **Options without a setter are silently dropped.** A key in an options array
   only takes effect if `Modal` has a matching `set*()` method, the property is
   in `Modal::getValues()` and the name is in the JavaScript `optionsAsAttributes`
-  list. `drag` and `backdropColorBg` need their setters; `closeOnEscape`,
+  list. `closeOnEscape`,
   `backdropClose`, `videoRatio`, `videoAutoplay`, `iconClasses`, `titleCallback`,
   `numerationPlacement`, `nav*Label`, `wrapperClasses`, `backdropClasses`,
   `bodySelector`, `loader`, `headerAnimate` and the title/subtitle/icon/

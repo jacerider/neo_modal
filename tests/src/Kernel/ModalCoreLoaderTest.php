@@ -118,8 +118,10 @@ class ModalCoreLoaderTest extends KernelTestBase {
       $url = $core['js'][0]['src'];
       parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
       // An empty exclude argument is a bad request, so with nothing loaded
-      // there must be none.
-      $this->assertSame((bool) $loaded, isset($query['exclude']));
+      // there must be none. Nor is there one when the URL lists the libraries
+      // in the aggregate, which Drupal does when none of them is split up.
+      $excludes = $loaded && !isset($query['libraries']);
+      $this->assertSame($excludes, isset($query['exclude']));
 
       // The asset controller rebuilds the aggregate from the URL and only
       // serves it when the hash matches; otherwise it redirects.

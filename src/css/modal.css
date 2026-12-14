@@ -53,7 +53,12 @@ body.has-neo-modal--loader {
   right: var(--modal-displace-right, 0px);
   bottom: var(--modal-displace-bottom, 0px);
   left: var(--modal-displace-left, 0px);
-  background: var(--modal-backdrop-bg, rgb(var(--color-neutral-950) / 0.9));
+  /* The fixed shade, not the scheme's own: a dark scheme reverses its ramp, so
+     its 950 is the pale end and the page would wash out behind the modal. */
+  background: var(
+    --modal-backdrop-bg,
+    rgb(var(--color-neutral-fixed-950, var(--color-neutral-950)) / 0.9)
+  );
   transition-duration: var(--animate-duration);
   transition-property: background-color;
 }

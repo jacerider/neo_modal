@@ -1,5 +1,39 @@
 # Changelog
 
+## The focal point can be dragged again on Drupal 11.5
+
+**Uploading an image with focal_point enabled logged two script errors, and its focal point could
+not be moved.** neo_modal replaces the core dialog that focal_point gets jQuery UI from, and adds
+the two widgets it needs. It ordered them with library weights, which Drupal 11.5 ignores, so they
+loaded back to front and after focal point's own script. They are now listed in load order.
+
+## Options survive the trip through the browser
+
+**An option switched off came back on.** A modal link and a redirect opened as a modal send their
+options with the request, where `FALSE` arrives as the string `'false'` and was cast to `TRUE`. So
+`'smartActions' => FALSE` turned smart actions on. They are now decoded first.
+
+**A redirect opened as a modal lost its preset.** `AjaxRedirectCommand::setAsModal()` with a
+`preset` had its options resolved twice, the second time against the `dialog` preset, so a preset
+with `header: false` still opened with a header. The options now travel untouched and are resolved
+once, by the response that opens the modal.
+
+## Close controls added by an ajax response work, and a dialog has a name
+
+**A `[data-neo-modal-close]` control stopped working once ajax replaced the content holding it.**
+The modal bound the controls it was built with and never looked again. The `neoModal` behavior now
+binds the ones inside whatever an ajax response puts in an open modal.
+
+**A modal had no accessible name.** Its element is `role="dialog"` but carried no label, so a
+screen reader announced only "dialog". The `title` option, as plain text, is now its `aria-label`,
+including when the modal shows no header.
+
+## The backdrop stays dark behind a dark-scheme modal
+
+A modal with a dark `colorScheme` drew a pale backdrop over the page: the default read the
+scheme's own `--color-neutral-950`, and a dark scheme reverses its ramp. It now reads the fixed
+shade, `--color-neutral-fixed-950`. `backdropColorBg` and `--modal-backdrop-bg` still win.
+
 ## Uses neo_color 2.0's `neutral` palette
 
 Modal and shelf chrome use `neutral-*` utilities and `--color-neutral-*` in place of `base-*`.
