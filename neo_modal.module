@@ -7,6 +7,7 @@
 
 use Drupal\Core\Asset\AttachedAssetsInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Template\Attribute;
 use Drupal\neo_icon\IconElement;
 use Drupal\neo_modal\Modal;
 
@@ -315,4 +316,46 @@ function neo_modal_submit_process(&$element, FormStateInterface $form_state, $fo
     $element['#attributes']['data-neo-modal-close-submit'] = TRUE;
   }
   return $element;
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for views_view.
+ *
+ * Marks the pager of a view that pages over AJAX: see
+ * neo_modal_preprocess_pager().
+ */
+function neo_modal_preprocess_views_view(array &$variables) {
+  if (!empty($variables['pager']) && $variables['view']->ajaxEnabled()) {
+    $variables['pager']['#neo_modal_views_ajax'] = TRUE;
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for pager.
+ *
+ * Core gives the links of a pager rendered for a modal `use-ajax` and a
+ * modal dialog type, so each page opens in the modal. A view that pages over
+ * AJAX binds those links itself, so a click sent both requests. The second
+ * asked for the link's URL, relative to the page the modal opened over, and
+ * put that page in the modal: paging the media library from an edit form
+ * showed the edit form. A view's AJAX pager keeps the view's binding alone,
+ * which pages in the modal already.
+ */
+function neo_modal_preprocess_pager(array &$variables) {
+  if (empty($variables['pager']['#neo_modal_views_ajax'])) {
+    return;
+  }
+  $items = $variables['items'] ?? [];
+  $links = array_merge(
+    array_intersect_key($items, array_flip(['first', 'previous', 'next', 'last'])),
+    $items['pages'] ?? [],
+  );
+  foreach ($links as $link) {
+    if (($link['attributes'] ?? NULL) instanceof Attribute) {
+      $link['attributes']
+        ->removeClass('use-ajax')
+        ->removeAttribute('data-dialog-type')
+        ->removeAttribute('data-accepts');
+    }
+  }
 }
